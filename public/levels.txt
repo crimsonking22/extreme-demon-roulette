@@ -5,5 +5,6 @@
   { "name": "The Golden", "creator": "BoBoBoBoBoBoBo", "thumb": "https://i.ytimg.com/vi/YKqSPCOBSo8/hqdefault.jpg" },
   { "name": "Oblivion", "creator": "Dice88", "thumb": "https://i.ytimg.com/vi/71NQ6wtP8XQ/hqdefault.jpg" },
   { "name": "Shukketsu", "creator": "Zyuko", "thumb": "https://i.ytimg.com/vi/inrtC24DMzM/hqdefault.jpg" },
-  { "name": "Aerial Gleam", "creator": "EndLevel", "thumb": "https://i.ytimg.com/vi/PKFggzI-Z2A/hqdefault.jpg" }
+  { "name": "Aerial Gleam", "creator": "EndLevel", "thumb": "https://i.ytimg.com/vi/PKFggzI-Z2A/hqdefault.jpg" },
+  { "name": "Widestep", "creator": "Demishio", "thumb": "https://i.ytimg.com/vi/_11G32HgCNc/hqdefault.jpg" }
 ]
