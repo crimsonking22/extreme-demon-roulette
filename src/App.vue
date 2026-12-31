@@ -148,7 +148,7 @@ function toSimplifiedDemon(item: any): SimplifiedDemon {
         publisher: typeof publisher === 'string' ? publisher : publisher?.name ?? 'unknown',
         video: item?.video ?? thumb ?? null,
         levelID: item?.levelID ?? item?.level_id ?? null,
-    } as SimplifiedDemon;
+    } as unknown as SimplifiedDemon;
 }
 
 export default defineComponent({
