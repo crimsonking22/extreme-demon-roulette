@@ -135,8 +135,21 @@ import { RouletteState, SimplifiedDemon } from './types';
 import { shuffle, clearArray } from './utils';
 import { unloadHandler } from './unloadHandler';
 import { veryOldDemons } from './veryOldList';
-import { simplifyDemon, compressState, decompressState } from './save';
+import { compressState, decompressState } from './save';
 import { saveAs } from 'file-saver';
+
+function toSimplifiedDemon(item: any): SimplifiedDemon {
+    const rank = Number(item?.rank ?? item?.position ?? 0) || 0;
+    const publisher = item?.creator ?? item?.publisher ?? 'unknown';
+    const thumb = item?.thumb ?? item?.thumbnail ?? '';
+    return {
+        name: String(item?.name ?? item?.level_name ?? 'Unknown'),
+        position: rank,
+        publisher: typeof publisher === 'string' ? publisher : publisher?.name ?? 'unknown',
+        video: item?.video ?? thumb ?? null,
+        levelID: item?.levelID ?? item?.level_id ?? null,
+    } as SimplifiedDemon;
+}
 
 export default defineComponent({
     components: {
@@ -154,18 +167,18 @@ export default defineComponent({
 
         let demons = reactive([] as SimplifiedDemon[]);
 
-        async function fetchDemons(
-            after: number = 0,
-            limit: number = 100
-        ): Promise<SimplifiedDemon[]> {
-            const response = await fetch(
-                `https://pointercrate.com/api/v2/demons/listed/?limit=${limit}&after=${after}`
-            );
-            if (response.ok) {
-                return (await response.json()).map(simplifyDemon);
-            } else {
-                return [];
+        async function fetchLocalLevels(): Promise<SimplifiedDemon[]> {
+            const response = await fetch(`./levels.txt?t=${Date.now()}`, {
+                cache: 'no-store',
+            });
+            if (!response.ok) {
+                throw new Error(`Failed to load levels.txt (HTTP ${response.status})`);
             }
+            const rawText = await response.text();
+            const cleanText = rawText.replace(/[\u200B-\u200F\u2066-\u2069]/g, '');
+            const parsed = JSON.parse(cleanText);
+            if (!Array.isArray(parsed)) return [];
+            return parsed.map(toSimplifiedDemon);
         }
 
         const playing = ref(false);
@@ -186,37 +199,40 @@ export default defineComponent({
             showRemaining.value = false;
             clearArray(demons);
             currentDemon.value = -1;
-            // if (false) {
-            //     for (let i = 0; i < 50; ++i) {
-            //         demons.push(fakeDemon(fakeDemonName(), 'MAT', null));
-            //     }
-            // }
-            if (selectedLists.main) demons.push(...(await fetchDemons(0, 75)));
-            if (selectedLists.extended) demons.push(...(await fetchDemons(75, 75)));
-            if (selectedLists.legacy) {
-                demons.push(...(await fetchDemons(150)));
-                // is this even worth it
-                demons.push(...(await fetchDemons(250)).filter(demon => demon.levelID));
+
+            try {
+                if (useOldList.value) {
+                    demons = veryOldDemons.slice();
+                } else {
+                    const localDemons = await fetchLocalLevels();
+                    demons.push(...localDemons);
+                }
+            } catch (err) {
+                console.error(err);
+                playing.value = false;
+                fetching.value = false;
+                return;
             }
-            if (useOldList.value) {
-                demons = veryOldDemons.slice();
-            }
+
             fetching.value = false;
+            if (!demons.length) {
+                playing.value = false;
+                return;
+            }
+
             shuffle(demons);
             currentDemon.value = 0;
             currentPercent.value = 1;
             clearArray(percents);
         }
 
-        // maybe put this all in a big state object
-
         const currentDemons = computed(() => {
             return demons.slice(0, currentDemon.value + 1);
         });
 
         const currentDemon = ref(0);
-        const currentPercent = ref(1); // maybe move this to a store?
-        const percents = reactive([] as number[]); // maybe put this in the demon object
+        const currentPercent = ref(1);
+        const percents = reactive([] as number[]);
 
         function demonDone(percent: number) {
             if (isNaN(percent) || percent < currentPercent.value) return;
@@ -261,7 +277,6 @@ export default defineComponent({
                 percents: percents,
             };
             const data = compressState(state);
-            // ackstually it should be msgpack+deflate but thats ugly
             const blob = new Blob([data], { type: 'application/msgpack' });
             saveAs(blob, 'roulette-save.mp');
         }
@@ -291,8 +306,10 @@ export default defineComponent({
         }
 
         const showAboutModal = ref(false);
-        // copy pasted from https://tailwindcss.com/docs/dark-mode#toggling-dark-mode-manually
-        const darkMode = ref(localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches));
+        const darkMode = ref(
+            localStorage.theme === 'dark' ||
+                (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        );
         watchEffect(() => {
             localStorage.setItem('theme', darkMode.value ? 'dark' : 'light');
         });
