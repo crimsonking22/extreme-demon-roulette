@@ -1,0 +1,32 @@
+[
+  {
+    "rank": 1,
+    "name": "poocubed",
+    "creator": "Liisp",
+    "thumb": "https://i.ytimg.com/vi/pFTLSTK3dak/hqdefault.jpg"
+  },
+  {
+    "rank": 2,
+    "name": "Gaggatrondra",
+    "creator": "JCMoon",
+    "thumb": "https://i.ytimg.com/vi/SOAYxrDYjGM/hqdefault.jpg"
+  },
+  {
+    "rank": 3,
+    "name": "The Plunge",
+    "creator": "Dolabill",
+    "thumb": "https://i.ytimg.com/vi/dT-wSfbFRgc/hqdefault.jpg"
+  },
+  {
+    "rank": 4,
+    "name": "The Golden",
+    "creator": "BoBoBoBoBoBoBo",
+    "thumb": "https://i.ytimg.com/vi/YKqSPCOBSo8/hqdefault.jpg"
+  },
+  {
+    "rank": 5,
+    "name": "Oblivion",
+    "creator": "Dice88",
+    "thumb": "https://i.ytimg.com/vi/71NQ6wtP8XQ/hqdefault.jpg"
+  }
+]
