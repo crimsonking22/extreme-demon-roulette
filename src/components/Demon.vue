@@ -14,7 +14,7 @@
         <div class="flex mt-2 md:mt-0 justify-between md:justify-start">
             <div class="flex flex-col md:ml-5">
                 <a
-                    :href="demon.link ?? `https://pointercrate.com/demonlist/${demon.position}`"
+                    :href="demonLink"
                     target="_blank"
                     rel="noopener noreferrer"
                 >
@@ -25,7 +25,7 @@
                     </header>
                 </a>
                 <section class="text-lg italic text-gray-700 dark:text-gray-200">
-                    by {{ demon.creator || (demon as any).publisher || 'Unknown' }}
+                    by {{ creatorName }}
                 </section>
             </div>
             <div v-if="active && demon.levelID">
@@ -132,9 +132,29 @@ export default defineComponent({
     setup(props, ctx) {
         const iptPercent = ref('');
 
+        const demonRecord = computed(() => props.demon as unknown as Record<string, unknown>);
+
+        const creatorName = computed(() => {
+            const d = demonRecord.value;
+            const raw = d?.creator ?? d?.publisher ?? 'Unknown';
+            if (typeof raw === 'string' && raw.trim()) return raw.trim();
+            if (raw && typeof raw === 'object' && 'name' in raw) {
+                const name = (raw as { name?: unknown }).name;
+                if (typeof name === 'string' && name.trim()) return name.trim();
+            }
+            return 'Unknown';
+        });
+
+        const demonLink = computed(() => {
+            const rawLink = demonRecord.value?.link;
+            if (typeof rawLink === 'string' && rawLink.trim()) return rawLink.trim();
+            return `https://pointercrate.com/demonlist/${props.demon.position}`;
+        });
+
         const rawMedia = computed(() => {
-            const d = props.demon as any;
-            return String(d?.video || d?.thumb || d?.thumbnail || '').trim();
+            const d = demonRecord.value;
+            const candidate = d?.video ?? d?.thumb ?? d?.thumbnail ?? '';
+            return typeof candidate === 'string' ? candidate.trim() : '';
         });
 
         const ytId = computed(() => (rawMedia.value ? extractYouTubeId(rawMedia.value) : null));
@@ -176,6 +196,8 @@ export default defineComponent({
 
         return {
             iptPercent,
+            creatorName,
+            demonLink,
             thumbnailSrc,
             videoHref,
             done,
