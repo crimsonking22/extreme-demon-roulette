@@ -140,13 +140,16 @@ import { saveAs } from 'file-saver';
 
 function toSimplifiedDemon(item: any): SimplifiedDemon {
     const rank = Number(item?.rank ?? item?.position ?? 0) || 0;
-    const publisher = item?.creator ?? item?.publisher ?? 'unknown';
-    const thumb = item?.thumb ?? item?.thumbnail ?? '';
+    const rawCreator = item?.creator ?? item?.publisher ?? 'Unknown';
+    const creatorName =
+        typeof rawCreator === 'string' ? rawCreator : rawCreator?.name ?? 'Unknown';
+    const media = item?.video ?? item?.thumb ?? item?.thumbnail ?? null;
     return {
         name: String(item?.name ?? item?.level_name ?? 'Unknown'),
         position: rank,
-        publisher: typeof publisher === 'string' ? publisher : publisher?.name ?? 'unknown',
-        video: item?.video ?? thumb ?? null,
+        creator: creatorName,
+        publisher: creatorName,
+        video: media,
         levelID: item?.levelID ?? item?.level_id ?? null,
     } as unknown as SimplifiedDemon;
 }
