@@ -138,15 +138,14 @@ import { veryOldDemons } from './veryOldList';
 import { compressState, decompressState } from './save';
 import { saveAs } from 'file-saver';
 
-function toSimplifiedDemon(item: any): SimplifiedDemon {
-    const rank = Number(item?.rank ?? item?.position ?? 0) || 0;
+function toSimplifiedDemon(item: any, index: number): SimplifiedDemon {
     const rawCreator = item?.creator ?? item?.publisher ?? 'Unknown';
     const creatorName =
         typeof rawCreator === 'string' ? rawCreator : rawCreator?.name ?? 'Unknown';
     const media = item?.video ?? item?.thumb ?? item?.thumbnail ?? null;
     return {
         name: String(item?.name ?? item?.level_name ?? 'Unknown'),
-        position: rank,
+        position: index + 1,
         creator: creatorName,
         publisher: creatorName,
         video: media,
@@ -181,7 +180,7 @@ export default defineComponent({
             const cleanText = rawText.replace(/[\u200B-\u200F\u2066-\u2069]/g, '');
             const parsed = JSON.parse(cleanText);
             if (!Array.isArray(parsed)) return [];
-            return parsed.map(toSimplifiedDemon);
+            return parsed.map((item, index) => toSimplifiedDemon(item, index));
         }
 
         const playing = ref(false);
