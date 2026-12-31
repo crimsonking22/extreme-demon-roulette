@@ -3,11 +3,11 @@
         class="flex flex-col md:flex-row p-5 shadow-lg w-full"
         :class="{ 'fade-in-up': animate }"
     >
-        <a :href="demon.video ? `https://youtu.be/${demon.video}` : '#'" target="_blank" rel="noopener noreferrer">
+        <a :href="videoHref" target="_blank" rel="noopener noreferrer">
             <img
-                class="w-full md:w-48 md:h-28"
+                class="w-full md:w-48 md:h-28 object-cover"
                 loading="lazy"
-                :src="`https://i.ytimg.com/vi/${demon.video}/mqdefault.jpg`"
+                :src="thumbnailSrc"
                 alt="thumbnail"
             />
         </a>
@@ -25,7 +25,7 @@
                     </header>
                 </a>
                 <section class="text-lg italic text-gray-700 dark:text-gray-200">
-                    by {{ demon.creator }}
+                    by {{ demon.creator || (demon as any).publisher || 'Unknown' }}
                 </section>
             </div>
             <div v-if="active && demon.levelID">
@@ -93,9 +93,22 @@
 </style>
 
 <script lang="ts">
-import { defineComponent, PropType, ref } from 'vue';
+import { defineComponent, computed, PropType, ref } from 'vue';
 import { SimplifiedDemon } from '../types';
 import { CopyIcon } from '@zhuowenli/vue-feather-icons';
+
+function extractYouTubeId(value: string): string | null {
+    const trimmed = value.trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+    const match = trimmed.match(
+        /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([a-zA-Z0-9_-]{11})/
+    );
+    return match ? match[1] : null;
+}
+
+function isHttpUrl(value: string): boolean {
+    return /^https?:\/\//i.test(value.trim());
+}
 
 export default defineComponent({
     name: 'Demon',
@@ -119,6 +132,33 @@ export default defineComponent({
     setup(props, ctx) {
         const iptPercent = ref('');
 
+        const rawMedia = computed(() => {
+            const d = props.demon as any;
+            return String(d?.video || d?.thumb || d?.thumbnail || '').trim();
+        });
+
+        const ytId = computed(() => (rawMedia.value ? extractYouTubeId(rawMedia.value) : null));
+
+        const thumbnailSrc = computed(() => {
+            if (ytId.value) {
+                return `https://i.ytimg.com/vi/${ytId.value}/mqdefault.jpg`;
+            }
+            if (rawMedia.value && isHttpUrl(rawMedia.value)) {
+                return rawMedia.value;
+            }
+            return '';
+        });
+
+        const videoHref = computed(() => {
+            if (ytId.value) {
+                return `https://youtu.be/${ytId.value}`;
+            }
+            if (rawMedia.value && isHttpUrl(rawMedia.value)) {
+                return rawMedia.value;
+            }
+            return '#';
+        });
+
         function done() {
             ctx.emit('done', parseInt(iptPercent.value));
         }
@@ -136,6 +176,8 @@ export default defineComponent({
 
         return {
             iptPercent,
+            thumbnailSrc,
+            videoHref,
             done,
             giveUp,
             clipboardCopy,
