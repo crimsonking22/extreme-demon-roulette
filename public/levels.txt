@@ -10,5 +10,5 @@
   { "name": "Lotus Flower", "creator": "StarkyTheSalad", "thumb": "https://i.ytimg.com/vi/byspiLMjK80/hqdefault.jpg" },
   { "name": "Widestep", "creator": "Demishio", "thumb": "https://i.ytimg.com/vi/_11G32HgCNc/hqdefault.jpg" },
   { "name": "Keres", "creator": "ItsHybrid", "thumb": "https://i.ytimg.com/vi/UJHai8RuFpU/hqdefault.jpg" },
-  { "name": "Cold Sweatr", "creator": "para", "thumb": "https://i.ytimg.com/vi/sgMenSNqi-E/hqdefault.jpg" }
+  { "name": "Cold Sweat", "creator": "para", "thumb": "https://i.ytimg.com/vi/sgMenSNqi-E/hqdefault.jpg" }
 ]
